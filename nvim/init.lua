@@ -26,7 +26,11 @@ require("gitsigns").setup()
 require("nvim-tree").setup({
 	actions = {
 		open_file = {
+			-- with several windows open, skip the "pick a window" letter prompt and open the file
+			-- in the window the tree was last opened from
 			window_picker = { enable = false },
+			-- keep the tree width I set manually instead of resetting it on every file open
+			resize_window = false,
 		},
 	},
 	renderer = {
