@@ -348,6 +348,18 @@
         <command>~/.paps/openbox/c-a-1-write-time-and-date.sh</command>
       </action>
     </keybind>
+    <!-- Paste the primary selection (like middle click) in any app -->
+    <keybind key="C-A-2">
+      <action name="Execute">
+        <command>~/.paps/openbox/c-a-2-paste-primary-selection.sh</command>
+      </action>
+    </keybind>
+    <!-- Paste the clipboard as plain text (no formatting) in any app -->
+    <keybind key="C-A-3">
+      <action name="Execute">
+        <command>~/.paps/openbox/c-a-3-paste-clipboard-as-plain-text.sh</command>
+      </action>
+    </keybind>
     <!-- Keybindings for volume and music control -->
     <keybind key="C-A-bracketleft">
       <action name="Execute">

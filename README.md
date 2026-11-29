@@ -60,6 +60,8 @@ Text editing
 * `Ctrl-.` to insert an emoji (input field)
 * `Super-H`/`Super-J`/`Super-K`/`Super-L` can be used instead of arrow keys
 * `Ctrl-Alt-1` to insert current date and time
+* `Ctrl-Alt-2` to paste the primary selection (like middle click)
+* `Ctrl-Alt-3` to paste the clipboard as plain text (also strips the clipboard's formatting)
 
 ### Installing from netinst (i.e. not Asahi)
 
