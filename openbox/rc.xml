@@ -360,6 +360,13 @@
         <command>~/.paps/openbox/c-a-3-paste-clipboard-as-plain-text.sh</command>
       </action>
     </keybind>
+    <!-- Upload the clipboard image to the server of the focused ssh/mosh terminal,
+         then paste the remote /tmp path -->
+    <keybind key="C-A-4">
+      <action name="Execute">
+        <command>~/.paps/openbox/c-a-4-upload-clipboard-image-over-ssh.py</command>
+      </action>
+    </keybind>
     <!-- Keybindings for volume and music control -->
     <keybind key="C-A-bracketleft">
       <action name="Execute">

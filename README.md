@@ -62,6 +62,7 @@ Text editing
 * `Ctrl-Alt-1` to insert current date and time
 * `Ctrl-Alt-2` to paste the primary selection (like middle click)
 * `Ctrl-Alt-3` to paste the clipboard as plain text (also strips the clipboard's formatting)
+* `Ctrl-Alt-4` to upload the clipboard image to `/tmp` on the server of the focused ssh/mosh terminal and paste its path
 
 ### Installing from netinst (i.e. not Asahi)
 
