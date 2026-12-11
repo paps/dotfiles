@@ -133,10 +133,14 @@ if [[ -z "$SSH_CONNECTION" && -z "$_CONTAINER_TYPE" ]] &&
 	}
 	if [ -f "${ssh_agent_env}" ]; then
 		. "$ssh_agent_env" > /dev/null
-		# Signal 0 checks that the saved agent PID exists without signalling it.
-		kill -0 "${SSH_AGENT_PID:-0}" 2> /dev/null || {
-			start_ssh_agent
-		}
+		# Reuse the saved agent only if it actually answers on its socket.
+		# Checking that $SSH_AGENT_PID is still running is not enough: the
+		# saved file survives reboots, and after one that PID can belong to
+		# an unrelated process, which would make a dead agent look alive.
+		# ssh-add -l exits 2 only when it cannot reach an agent at all
+		# (0 = agent has keys, 1 = agent running with no keys).
+		ssh-add -l > /dev/null 2>&1
+		(( $? == 2 )) && start_ssh_agent
 	else
 		start_ssh_agent
 	fi
