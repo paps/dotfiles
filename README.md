@@ -202,7 +202,13 @@ Note: when using a home directory encrypted with fscrypt, this file needs to be 
 
 ### Locales
 
-`sudo dpkg-reconfigure locales`, add `en_US.ut8` and `fr_FR.utf8` if not present, make sure the default locale is `en_US.ut8`.
+`sudo dpkg-reconfigure locales`, add `en_IE.UTF-8`, `en_US.UTF-8` and `fr_FR.UTF-8` if not present, **make sure the default locale is `en_IE.UTF-8`**.
+
+`en_IE.ut8` is set as default because we want English language non-American date formats (i.e. dd/mm/yyyy) and don't mind the other European-side conventions (24-hour clock, Monday week starts, A4 paper, metric, etc). `en_GB` is **not** chosen because we prefer EUR as default currency over GBP.
+
+`en_US.UTF-8` is kept because many programs assume it is present on the system by default.
+
+`fr_FR.UTF-8` is kept because as a French language speaker it could come handy sometimes.
 
 ### Timezone
 
