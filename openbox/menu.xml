@@ -54,6 +54,13 @@
 				<command>~/.paps/x/apply-input-config.sh</command>
 			</action>
 		</item>
+		<item label="Reload Conky">
+			<action name="Execute">
+				<command>
+					bash -c "pkill -USR1 -x conky &amp;&amp; ~/.paps/openbox/publish-notification.sh '%{c}Conky reloaded'"
+				</command>
+			</action>
+		</item>
 		<item label="Flush DNS cache">
 			<action name="Execute">
 				<command>~/.paps/openbox/flush-dns-cache.sh</command>
