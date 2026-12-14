@@ -229,7 +229,9 @@ sudo systemctl start systemd-timesyncd
 
 ### Select default terminal
 
-* `sudo update-alternatives --config x-terminal-emulator` and select Alacritty
+* `sudo update-alternatives --config x-terminal-emulator` and select Alacritty or Ghostty.
+
+(At the time of writing, Ghostty is installed via the onliner found at https://github.com/mkasberg/ghostty-ubuntu)
 
 ### IBus input methods
 
