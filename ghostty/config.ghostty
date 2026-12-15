@@ -4,15 +4,22 @@ cursor-style-blink = false
 # No titlebar, borders, or menu bars — maximize usable space
 window-decoration = none
 
-
-# Prefer not to use Ghostty for now, for the following reasons:
+# Make Shift+Enter insert a newline by sending LF (a.k.a. Ctrl+J),
+# which makes certain programs (like Codex) insert a new line instead of the
+# normal 'Enter' key behavior.
+# Applies globally, in most places (zsh, vim...) Ctrl+J is handled correctly
+# as well.
+keybind = shift+enter=text:\x0a
 
 # Ghostty has different scrolling behaviors between trackpad and mouse
-# but only one setting for multiplier :(
-# mouse-scroll-multiplier = 7.00
+mouse-scroll-multiplier = discrete:1,precision:3
 
-# This somehow doesn't work in tmux
-# In tmux you have to hold shift-ctrl to have the links be detected :(
+
+# July 2026 try
+# -------------
+
+# This works, but
+# in tmux you have to hold shift-ctrl to have the links be detected :(
 link-url = true
 
 # There is a weird bug where if you right-click Ghostty sometimes
@@ -23,3 +30,29 @@ link-url = true
 # There is a weird bug where CPU usage shoots up and everything
 # lags in the terminal. Really not sure what it is, I didn't do
 # anything particular :(
+
+
+# Dec 2026 try
+# ------------
+
+# Ghostty 1.4 still not usable for me at this time.
+#
+# In Neovim and other apps that capture the mouse, I use Shift+right-click
+# to open the tmux pane menu. Ghostty intercepts it and opens its own menu.
+# With tmux mouse mode on, I also have to hold Ctrl+Shift to click links.
+#
+# Setting mouse-shift-capture = true would let me bind Shift+right-click
+# in tmux, but I'd lose Shift+drag for native text selection and
+# Ctrl+Shift+click for opening links in Ghostty.
+#
+# In summary: Ghostty monopolizes the whole shift modifier and doesn't
+# let you configure it. Fully on or fully off.
+#
+# Revisit Ghostty when I can configure these mouse actions independently.
+# https://github.com/ghostty-org/ghostty/discussions/3848
+
+# Also contrary to most other terminals, shift-click extends your selection
+# instead of selecting anew. Not practical.
+#
+# Also the July right-click bug is still there and easily triggered.
+# https://github.com/ghostty-org/ghostty/discussions/9312
