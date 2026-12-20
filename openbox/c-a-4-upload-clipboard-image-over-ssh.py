@@ -4,12 +4,12 @@
 Bound to Ctrl-Alt-4 in rc.xml. Steps:
 1. Read the clipboard image. image/png is preferred when the source app offers it,
    otherwise the first image/* format offered is used as is (jpeg, webp...).
-2. Find the ssh or mosh-client process running under the focused window (e.g. an
+2. Find the ssh, mosh-client or et process running under the focused window (e.g. an
    alacritty window running zsh running ssh). Its command line gives the
    destination and the ssh options needed to reach it (port, user, identity...).
 3. Send the image over ssh to a new `mktemp /tmp/clip-XXXXXX.<ext>` file there.
    An open ssh session's ControlMaster socket (see ssh/config) makes this
-   instant; mosh sessions have none, so a fresh connection is opened instead.
+   instant. For mosh and ET, ssh opens a fresh connection if needed.
    BatchMode is on since there is no terminal to answer a password prompt.
 4. Put the remote path in the CLIPBOARD and PRIMARY selections and send
    Shift+Insert to paste it (see c-a-1-write-time-and-date.sh for why), unless
@@ -21,6 +21,7 @@ success or error, is reported with a 3 second notify-send notification.
 """
 
 import ctypes
+import getopt
 import html
 import os
 import shlex
@@ -43,6 +44,18 @@ SSH_KEPT_FLAGS = set("46C")
 # mosh(1) options taking a value (when not given with `--option=value`).
 MOSH_VALUE_OPTIONS = {"-p", "--port", "--client", "--server", "--ssh", "--predict",
                       "--bind-server", "--family", "--experimental-remote-ip"}
+
+# ET 7.1: consume ET-only options too, so their values can't be mistaken for hosts.
+ET_SHORT_OPTIONS = "u:r:j:k:D:W:F:o:p:l:c:txfNve:L:R:i:J:TMS:O:"
+ET_LONG_OPTIONS = [
+    "username=", "port=", "command=", "noexit", "terminal-path=", "tunnel=",
+    "reversetunnel=", "jumphost=", "jport=", "jserverfifo=", "kill-other-sessions",
+    "close-on-hangup", "disconnect-timeout=", "macserver", "verbose=", "keepalive=",
+    "logdir=", "logtostdout", "silent", "no-terminal", "dynamic=", "stdio-forward=",
+    "no-pty", "ctl", "ctl-socket=", "forward-ssh-agent", "ssh-socket=", "ssh-config=",
+    "no-ssh-config", "telemetry", "name=", "no-persist", "attach=", "serverfifo=",
+    "ssh-option=",
+]
 
 # Clipboard image MIME subtypes whose usual file extension differs.
 EXTENSIONS = {"jpeg": "jpg", "svg+xml": "svg", "vnd.microsoft.icon": "ico", "x-icon": "ico"}
@@ -119,7 +132,7 @@ def set_selection(selection, data):
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10, check=True)
 
 
-# Focused window and its ssh/mosh session
+# Focused window and its SSH, mosh or ET session
 
 def active_window():
     result = run(["xdotool", "getactivewindow"])
@@ -231,6 +244,60 @@ def parse_mosh(argv):
     return Session("mosh", destination, options) if destination else None
 
 
+def parse_et(argv):
+    """ET 7.1: et [options] [user@]host[:etport] [command...] -> SSH upload target."""
+    # getopt stops at the host. ET also accepts an explicit boolean for telemetry.
+    words = ["--telemetry" if word in ("--telemetry=false", "--telemetry=true") else word
+             for word in argv[1:]]
+    try:
+        flags, args = getopt.getopt(words, ET_SHORT_OPTIONS, ET_LONG_OPTIONS)
+    except getopt.GetoptError as error:
+        raise Failure("Can't determine the ET destination", str(error)) from error
+
+    options, username, login, jump = [], None, None, None
+    for flag, value in flags:
+        if flag == "--attach":
+            raise Failure("Can't upload to a reattached ET session",
+                          "et --attach doesn't specify the SSH destination.")
+        if flag in ("-u", "--username"):
+            username = value
+        elif flag == "-l":
+            login = value
+        elif flag in ("-j", "-J", "--jumphost"):
+            jump = value
+        elif flag == "--no-ssh-config":
+            options += ["-F", "none"]
+        elif flag in ("-F", "--ssh-config"):
+            options += ["-F", value]
+        elif flag in ("-o", "--ssh-option"):
+            options += ["-o", value]
+        elif flag in ("-p", "-i", "-c"):
+            options += [flag, value]
+
+    if not args:
+        return None
+    # Both :port and --port select etserver. Only -p selects the SSH port.
+    user, at, host = args[0].rpartition("@")
+    port = None
+    if host.startswith("["):
+        host, close, suffix = host[1:].partition("]")
+        if not close or (suffix and not suffix.startswith(":")):
+            raise Failure("Can't determine the ET destination")
+        if suffix:
+            port = suffix[1:]
+    elif host.count(":") in (1, 8) and "::" not in host:
+        # A hostname/IPv4 or a full eight-group IPv6 address with a port.
+        host, port = host.rsplit(":", 1)
+    if not host or host.startswith("-") or (port is not None and not port.isdecimal()):
+        raise Failure("Can't determine the ET destination")
+    # ET gives -l priority over user@host, which in turn overrides -u.
+    if login or (username and not at):
+        options += ["-l", login or username]
+    if jump:
+        options += ["-J", jump]
+    return Session("et", user + at + host, options)
+
+
 def read_argv(pid):
     try:
         with open(f"/proc/{pid}/cmdline", "rb") as file:
@@ -240,13 +307,13 @@ def read_argv(pid):
 
 
 def find_session(window):
-    """Find the ssh or mosh session running in the window's process tree."""
+    """Find the SSH, mosh or ET session running in the window's process tree."""
     root = window_pid(window)
     children = process_children()
     found, queue = [], [root]
     while queue:
         for pid, name in children.get(queue.pop(), []):
-            parser = {"ssh": parse_ssh, "mosh-client": parse_mosh}.get(name)
+            parser = {"ssh": parse_ssh, "mosh-client": parse_mosh, "et": parse_et}.get(name)
             if parser is None:
                 queue.append(pid)
             else:
@@ -255,10 +322,10 @@ def find_session(window):
                 if session:
                     found.append(session)
     if not found:
-        raise Failure("No SSH or mosh session in the focused window",
+        raise Failure("No SSH, mosh or ET session in the focused window",
                       "Focus the terminal connected to the server.")
     if len(found) > 1:
-        raise Failure("Several SSH/mosh sessions in the focused window",
+        raise Failure("Several SSH/mosh/ET sessions in the focused window",
                       "\n".join(str(session) for session in found))
     return found[0]
 

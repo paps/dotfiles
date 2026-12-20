@@ -360,7 +360,7 @@
         <command>~/.paps/openbox/c-a-3-paste-clipboard-as-plain-text.sh</command>
       </action>
     </keybind>
-    <!-- Upload the clipboard image to the server of the focused ssh/mosh terminal,
+    <!-- Upload the clipboard image to the server of the focused SSH, mosh or ET terminal,
          then paste the remote /tmp path -->
     <keybind key="C-A-4">
       <action name="Execute">
