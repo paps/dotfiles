@@ -141,6 +141,7 @@ default_permissions = ":danger-full-access"
 approval_policy = "never"
 
 [tui]
+vim_mode_default = true
 # Keep animations enabled even if Codex detects a screen reader.
 animations = true
 
