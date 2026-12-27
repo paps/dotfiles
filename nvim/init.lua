@@ -19,6 +19,14 @@ vim.pack.add({
 	{ src = "https://github.com/NMAC427/guess-indent.nvim" },
 	{ src = "https://github.com/tpope/vim-fugitive" },
 	{ src = "https://github.com/dlyongemallo/diffview-plus.nvim" },
+}, {
+	--[[
+		By default, ask before installing missing plugins.
+		Set NVIM_INSTALL_PLUGINS=1 for a single headless run to install
+		them without prompting. Later sessions will ask again unless
+		the variable is still set to 1.
+	]]
+	confirm = vim.env.NVIM_INSTALL_PLUGINS ~= "1",
 })
 
 -- plugin setup

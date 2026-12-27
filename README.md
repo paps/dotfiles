@@ -321,6 +321,12 @@ Also run `sudo tailscale set --accept-dns=false`. This setting is saved and surv
 
 MagicDNS stays enabled for the tailnet, so other devices are unaffected. On this machine, tailnet names are resolved through Cloudflare Gateway DNS policies with the **Override** action, one per name: `device.tailnet-name.ts.net` → its Tailscale IP (`tailscale ip -4 device`). Full names are needed, because short names like `device` no longer resolve. HTTPS from `tailscale serve` still validates, because its certificate is for that full name.
 
+To manage Tailscale without `sudo`, make your current user the Tailscale operator:
+
+```bash
+sudo tailscale set --operator="$USER"
+```
+
 **Easy DNS cache flushing**
 
 Add this policy in `/etc/polkit-1/rules.d/49-resolved-flush-cache.rules` (it's a new file) to enable cache flushing as a non-root user (assuming `paps` is the user name):
