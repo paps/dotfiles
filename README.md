@@ -3,17 +3,14 @@ Martin's dotfiles
 
 My Debian dotfiles, mostly intended for laptops (and in particular for Asahi macbooks at the time of writing).
 
-For a super quick minimal install (that's also suitable for Ubuntu, headless setups, servers/VMs, containers, etc), just run:
+### Quick setup via curl for debian/ubuntu remote hosts
 
-```bash
-curl -fsSL "https://raw.githubusercontent.com/paps/dotfiles/refs/heads/master/min-setup-via-curl.sh?$(date +%s)" | bash
-```
+* Minimal: `curl -fsSL "https://raw.githubusercontent.com/paps/dotfiles/refs/heads/master/setup-via-curl/minimal.sh?$(date +%s)" | bash`
+* Minimal + RoyComputing dev workspace: `curl -fsSL "https://raw.githubusercontent.com/paps/dotfiles/refs/heads/master/setup-via-curl/roy-workspace.sh?$(date +%s)" | bash`
 
-(the `?$(date +%s)` cache-busts the URL so GitHub's CDN always serves the latest version)
+Commands use `?$(date +%s)` to bypass GitHub's CDN cache. Quick setup installs should be easily upgradable to full dotfiles later by following the [manual setup below](#suggested-initial-setup-procedure).
 
-(if at all required, you can later seamlessly upgrade to the full dotfiles by following the normal setup below)
-
-### Shortcuts
+### Deskptop shortcuts
 
 Once everything is configured correctly, these shortcuts are available:
 
@@ -367,6 +364,25 @@ In some cases (such as wifi portals), it might be necessary to disable this grea
 4. Restart NetworkManager: `sudo service NetworkManager restart`
 
 To go back to using the DNS setup, do the reverse.
+
+### Eternal Terminal (ET) client
+
+[Eternal Terminal](https://github.com/MisterTea/EternalTerminal#using) keeps a remote shell connected across network changes, e.g. when switching from wifi to a phone hotspot.
+
+On Debian sid (amd64 or arm64), add [ET's Debian repository](https://github.com/MisterTea/EternalTerminal#debian) once. Use `forky` because upstream doesn't publish a `sid` suite.
+
+```bash
+sudo curl -fsSL https://raw.githubusercontent.com/MisterTea/debian-et/master/et.gpg -o /etc/apt/keyrings/et.gpg
+echo 'deb [signed-by=/etc/apt/keyrings/et.gpg] https://mistertea.github.io/debian-et/debian-source/ forky main' | sudo tee /etc/apt/sources.list.d/et.list
+sudo apt update
+```
+
+The package also starts a local server during installation, so on a laptop used only as a client, stop the server and disable it at boot:
+
+```bash
+sudo apt install et
+sudo systemctl disable --now et
+```
 
 ### Bluetooth
 

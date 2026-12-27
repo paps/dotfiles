@@ -6,7 +6,7 @@ set -euo pipefail
 # Meant to be used on distant hosts, new machines and containers, including dev containers
 # All file downloads use cache-busted URLs to ensure fresh content is always fetched from GitHub
 
-# Usage: curl -fsSL "https://raw.githubusercontent.com/paps/dotfiles/refs/heads/master/min-setup-via-curl.sh?$(date +%s)" | bash
+# Usage: curl -fsSL "https://raw.githubusercontent.com/paps/dotfiles/refs/heads/master/setup-via-curl/minimal.sh?$(date +%s)" | bash
 
 export DEBIAN_FRONTEND=noninteractive
 
