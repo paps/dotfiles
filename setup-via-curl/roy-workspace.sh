@@ -155,6 +155,37 @@ TOML
     )
 fi
 
+# Install the global secrets skill once. Leave local edits and secret files alone.
+secrets_dir="$HOME/.agents/skills/secrets"
+if [[ -e "$secrets_dir/SKILL.md" || -L "$secrets_dir/SKILL.md" ]]; then
+    echo " Keeping existing secrets skill at $secrets_dir/SKILL.md"
+else
+    echo " Installing the secrets skill..."
+    (
+        umask 077
+        set -o noclobber
+        mkdir -p "$secrets_dir"
+        cat > "$secrets_dir/SKILL.md" <<'MARKDOWN'
+---
+name: secrets
+description: Find and use locally stored secrets such as PostgreSQL credentials, Cloudflare API tokens, Stripe keys and other service credentials.
+---
+
+# Secrets
+
+Secrets are stored in `.secret.*` files alongside this skill,
+in `~/.agents/skills/secrets/`. Their filenames indicate what
+they are for.
+
+When you need a secret, look in this directory.
+
+Treat these values as sensitive throughout your work. Be careful
+to avoid exposing them in conversation, terminal output, logs,
+commits or other places where they shouldn't appear.
+MARKDOWN
+    )
+fi
+
 # Check the actual ET listener. The service can be active while its
 # wrapper is still waiting for Tailscale sign-in or an IPv4 address.
 echo " Roy workspace setup complete."
